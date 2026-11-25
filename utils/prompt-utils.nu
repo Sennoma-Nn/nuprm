@@ -16,9 +16,9 @@ def is-full-name-enabled []: nothing -> bool {
 def specific-abbreviations []: string -> string {
     let path = $in
     let path_list = $path | path split
-    let abbr_enable = is-config-enable $.directory_abbreviation.enabled true
-    let abbr_home = is-config-enable $.directory_abbreviation.abbreviate_home true
-    let abbr_config = get-config $.directory_abbreviation {}
+    let abbr_enable = is-config-enable $.elements.path.abbreviation.enabled true
+    let abbr_home = is-config-enable $.elements.path.abbreviation.abbreviate_home true
+    let abbr_config = get-config $.elements.path.abbreviation {}
     let specific_abbr = $abbr_config | get -o "custom_abbreviate_mappings" | default {}
     let specific_abbr_record = $specific_abbr | transpose key value | update key {|r| $r.key | path expand --no-symlink } | transpose -rd
     let specific_abbr_key = $specific_abbr_record | columns
@@ -333,29 +333,30 @@ def format-pwd [
 # Abbreviate the path list
 def abbr_path []: list -> list {
     let path_list = $in
-    let abbreviation_enable = is-config-enable $.directory_abbreviation.enabled false
+    let abbreviation_enable = is-config-enable $.elements.path.abbreviation.enabled false
 
     let abbreviated_path_list = if $abbreviation_enable {
-        let start_from_end = get-config $.directory_abbreviation.start_from_end 3
-        let display_chars = get-config $.directory_abbreviation.display_chars 1
-
+        let start_from_end = get-config $.elements.path.abbreviation.start_from_end 3
+        let display_chars = get-config $.elements.path.abbreviation.display_chars 1
+        let symbol = get-config $.elements.path.abbreviation.symbol "…"
+        let symbol_len = $symbol | str length -g
         let path_len = $path_list | length
 
         let get_each_of_abbr_display_chars = {|item|
-            let substring_offset = if ($item.item | str starts-with ".") { 1 } else { 0 }
-            let substring_range = $display_chars + $substring_offset - 1 | [0, $in] | math max | 0..$in
+            let item_len = $item.item | str length -g
+            let dot_offset = if ($item.item | str starts-with ".") { 1 } else { 0 }
+            let display_len = $display_chars + $dot_offset
+            let substring_range = $display_len - 1 | [0, $in] | math max | 0..$in
 
             if ($path_len - $item.index >= $start_from_end) and ($start_from_end > 0) {
-                $item.item | str substring -g $substring_range
-            } else {
-                $item.item
-            }
+                if not ($display_len + $symbol_len >= $item_len) {
+                    $item.item | str substring -g $substring_range | $in + $symbol
+                } else { $item.item }
+            } else { $item.item }
         }
 
         $path_list | enumerate | each $get_each_of_abbr_display_chars
-    } else {
-        $path_list
-    }
+    } else { $path_list }
 
     return $abbreviated_path_list
 }

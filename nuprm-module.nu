@@ -86,7 +86,7 @@ def config-check [] {
 
     let record_configs = [
         $.
-        $.directory_abbreviation, $.directory_abbreviation.custom_abbreviate_mappings,
+        $.elements.path.abbreviation, $.elements.path.abbreviation.custom_abbreviate_mappings,
         $.compatibility,
         $.display_elements,
         $.elements, $.elements.git, $.elements.time
@@ -98,7 +98,7 @@ def config-check [] {
         }
     }
 
-    let int_configs = [$.directory_abbreviation.start_from_end, $.directory_abbreviation.display_chars]
+    let int_configs = [$.elements.path.abbreviation.start_from_end, $.elements.path.abbreviation.display_chars]
     let int_configs_error_list = find-config-type-error -n $int_configs ["int"]
     if ($int_configs_error_list | length) > 0 {
         for cfg_path in $int_configs_error_list {
@@ -116,7 +116,7 @@ def config-check [] {
 
     let bool_configs = [
         $.enabled, $.use_full_name,
-        $.directory_abbreviation.enabled, $.directory_abbreviation.abbreviate_home,
+        $.elements.path.abbreviation.enabled, $.elements.path.abbreviation.abbreviate_home,
         $.display_elements.system_icon, $.display_elements.hostname, $.display_elements.git,
         $.display_elements.shells, $.display_elements.startup_time, $.display_elements.execution_time, $.display_elements.exit,
         $.compatibility.path_url, $.compatibility.true_color, $.compatibility.icon_with_space,
@@ -129,7 +129,7 @@ def config-check [] {
         }
     }
 
-    let custom_abbr_path = $.directory_abbreviation.custom_abbreviate_mappings
+    let custom_abbr_path = $.elements.path.abbreviation.custom_abbreviate_mappings
     let custom_abbr_map = get-config $custom_abbr_path
     if (check-config-type $custom_abbr_path ["record"]) {
         let other_type_list = $custom_abbr_map | items {|k, v| $v | describe | if $in != "string" { $k } else { null } } | where $it != null
