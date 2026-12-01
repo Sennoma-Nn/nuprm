@@ -77,7 +77,7 @@ def config-check [] {
         return [
             {
                 text: $"Expected value is ($type)",
-                span: ($env.NUPRMCONFIG | get $cfg_path -o | metadata $in | get "span")
+                span: ($env.NUPRMCONFIG | get $cfg_path -o | metadata | get "span")
             }
         ]
     }
@@ -103,6 +103,14 @@ def config-check [] {
     if ($int_configs_error_list | length) > 0 {
         for cfg_path in $int_configs_error_list {
             $labels ++= (make-error-labels $cfg_path "int")
+        }
+    }
+
+    let string_configs = [$.elements.path.abbreviation.symbol]
+    let string_configs_error_list = find-config-type-error -n $string_configs ["string"]
+    if ($string_configs_error_list | length) > 0 {
+        for cfg_path in $string_configs_error_list {
+            $labels ++= (make-error-labels $cfg_path "string")
         }
     }
 

@@ -46,6 +46,11 @@ $env.NUPRMCONFIG = {
         abbreviate_home: true,
         custom_abbreviate_mappings: {}
     },
+    compatibility: {
+        path_url: true,
+        true_color: true,
+        icon_with_space: true
+    },
     display_elements: {
         system_icon: false,
         hostname: true,
@@ -54,11 +59,6 @@ $env.NUPRMCONFIG = {
         startup_time: true,
         execution_time: true,
         exit: true
-    },
-    compatibility: {
-        path_url: true,
-        true_color: true,
-        icon_with_space: true
     },
     elements: {
         git: {

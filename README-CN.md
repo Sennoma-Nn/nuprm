@@ -39,12 +39,10 @@
 $env.NUPRMCONFIG = {
     enabled: true,
     use_full_name: true,
-    directory_abbreviation: {
-        enabled: true,
-        start_from_end: 3,
-        display_chars: 2,
-        abbreviate_home: true,
-        custom_abbreviate_mappings: {}
+    compatibility: {
+        path_url: true,
+        true_color: true,
+        icon_with_space: true
     },
     display_elements: {
         system_icon: false,
@@ -55,16 +53,21 @@ $env.NUPRMCONFIG = {
         execution_time: true,
         exit: true
     },
-    compatibility: {
-        path_url: true,
-        true_color: true,
-        icon_with_space: true
-    },
     elements: {
         git: {
             dirty: true,
             staged: true
         },
+        path: {
+            abbreviation: {
+                enabled: true,
+                start_from_end: 3,
+                display_chars: 2,
+                symbol: "…",
+                abbreviate_home: true,
+                custom_abbreviate_mappings: {}
+            }
+        }
         time: {
             startup_threshold: 0.5sec,
             execution_threshold: 0.5sec
@@ -97,32 +100,6 @@ $env.NUPRMCONFIG = {
 - `compatibility.icon_with_space: false` - 在 Power Line 图标后不添加空格
   > `compatibility.icon_with_space` 之所以被需要是因为 Power Line 图标的显示宽度并非始终为 1 个字符，但是图标的实际体积却是 1 个字符，这可能会造成显示重叠。如果你正在使用 Nerd Font 的 Mono 变体，那么每个图标的显示宽度都是 1，你不须要开启它
 
-**目录缩写配置**  
-nuprm 支持智能目录缩写功能，让长路径显示更加短。
-
-- `directory_abbreviation.enabled: true` - 启用目录缩写
-- `directory_abbreviation.enabled: false` - 禁用目录缩写
-
-- `directory_abbreviation.start_from_end: 3` - 从倒数第几个目录开始缩写
-  - 设置为 `0` 禁用从倒数开始缩写，显示完整路径
-  - 例如：`~/.test/aaa/bbb/ccc/ddd/eee/fff/ggg` 在不同设置下的显示效果：
-    - 0: `~/.test/aaa/bbb/ccc/ddd/eee/fff/ggg`
-    - 1: `~/.t/a/b/c/d/e/f/g`
-    - 2: `~/.t/a/b/c/d/e/f/ggg`
-    - 3: `~/.t/a/b/c/d/e/fff/ggg`
-    - 4: `~/.t/a/b/c/d/eee/fff/ggg`
-    - 5: `~/.t/a/b/c/ddd/eee/fff/ggg`
-
-- `directory_abbreviation.display_chars: 2` - 缩写后显示几个字符
-  - 例如设置为 3：`/home/username/.test/123456/demo/path` 会显示为 `~/.tes/123/demo/path`
-
-- `directory_abbreviation.abbreviate_home: true` - 启用家目录缩写为 `~`
-- `directory_abbreviation.abbreviate_home: false` - 禁用家目录缩写
-
-- `directory_abbreviation.custom_abbreviate_mappings: {}` - 自定义特殊目录缩写
-  - 您可以添加自定义目录缩写，例如将 `~/Documents` 设置为 `📄`，将家目录设置为 `🏠`
-  > 如果你想要把家目录重新设置缩写显示，你必须禁用 `directory_abbreviation.abbreviate_home`
-
 **显示元素配置**
 - `display_elements.system_icon: true` - 显示系统图标
 - `display_elements.system_icon: false` - 不显示系统图标
@@ -154,6 +131,36 @@ nuprm 支持智能目录缩写功能，让长路径显示更加短。
 
 - `elements.time.startup_threshold: 0.5sec` - 当启动时间大于等于指定时间时显示时间信息
 - `elements.time.execution_threshold: 0.5sec` - 当运行时间大于等于指定时间时显示时间信息
+
+**目录缩写配置**  
+nuprm 支持智能目录缩写功能，让长路径显示更加短。
+
+- `elements.path.abbreviation.enabled: true` - 启用目录缩写
+- `elements.path.abbreviation.enabled: false` - 禁用目录缩写
+
+- `elements.path.abbreviation.start_from_end: 3` - 从倒数第几个目录开始缩写
+  - 设置为 `0` 禁用从倒数开始缩写，显示完整路径
+  - 例如：`~/.test/aaa/bbb/ccc/ddd/eee/fff/ggg` 在不同设置下的显示效果：
+    - 0: `~/.test/aaa/bbb/ccc/ddd/eee/fff/ggg`
+    - 1: `~/.t/a/b/c/d/e/f/g`
+    - 2: `~/.t/a/b/c/d/e/f/ggg`
+    - 3: `~/.t/a/b/c/d/e/fff/ggg`
+    - 4: `~/.t/a/b/c/d/eee/fff/ggg`
+    - 5: `~/.t/a/b/c/ddd/eee/fff/ggg`
+
+- `elements.path.abbreviation.display_chars: 2` - 缩写后显示几个字符
+  - 例如设置为 3：`/home/username/.test/123456/demo/path` 会显示为 `~/.te/12/demo/path`
+
+- `elements.path.abbreviation.symbol: "…"` - 设置提示显示被缩写的符号
+  - 例如目录为 `~/aaaaaa/bbbbbb/cccccc/dddddd` 在 `symbol` = "…" 并且 `start_from_end` = 3 并且 `display_chars` = 2 的情况下会被缩写为 `~/aa…/bb…/cccccc/dddddd`
+  > `symbol` 允许多个字符，并且它的长度不会被算入 `display_chars`，若 `display_chars` + `symbol` 的长度 ≥ 路径本身的长度会直接显示目录全称，这是为了避免缩写后比缩写长的情况
+
+- `elements.path.abbreviation.abbreviate_home: true` - 启用家目录缩写为 `~`
+- `elements.path.abbreviation.abbreviate_home: false` - 禁用家目录缩写
+
+- `elements.path.abbreviation.custom_abbreviate_mappings: {}` - 自定义特殊目录缩写
+  - 您可以添加自定义目录缩写，例如将 `~/Documents` 设置为 `📄`，将家目录设置为 `🏠`
+  > 如果你想要把家目录重新设置缩写显示，你必须禁用 `elements.path.abbreviation.abbreviate_home`
 
 #### 主题管理
 您可以使用 `nuprm theme list` 命令来查看可用的主题：
