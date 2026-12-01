@@ -54,20 +54,20 @@ $env.NUPRMCONFIG = {
         exit: true
     },
     elements: {
+        path: {
+            abbreviation: {
+                enabled: true,
+                symbol: "…",
+                start_from_end: 3,
+                display_chars: 2,
+                abbreviate_home: true,
+                custom_abbreviate_mappings: {}
+            }
+        },
         git: {
             dirty: true,
             staged: true
         },
-        path: {
-            abbreviation: {
-                enabled: true,
-                start_from_end: 3,
-                display_chars: 2,
-                symbol: "…",
-                abbreviate_home: true,
-                custom_abbreviate_mappings: {}
-            }
-        }
         time: {
             startup_threshold: 0.5sec,
             execution_threshold: 0.5sec
@@ -76,31 +76,33 @@ $env.NUPRMCONFIG = {
 }
 ```
 
-<details>
-  <summary>（详细配置请预览这里）</summary>
+---
 
-**启用 nuprm**
+<details>
+  <summary>（详细配置请点击这里）</summary>
+
+### 启用 nuprm
 - `enabled: true` - 启用 nuprm
 - `enabled: false` - 禁用 nuprm
 
-**显示全名**
+### 显示全名
 - `use_full_name: true` - 显示用户全名
 - `use_full_name: false` - 显示用户名
 
-**真彩色支持**
+### 真彩色支持
 - `compatibility.true_color: true` - 启用真彩色支持
 - `compatibility.true_color: false` - 禁用真彩色支持
 
-**路径 URL 支持**
+### 路径 URL 支持
 - `compatibility.path_url: true` - 启用路径 URL 支持
 - `compatibility.path_url: false` - 禁用路径 URL 支持
 
-**Power Line 图标间距**
+### Power Line 图标间距
 - `compatibility.icon_with_space: true` - 在 Power Line 图标后添加空格
 - `compatibility.icon_with_space: false` - 在 Power Line 图标后不添加空格
   > `compatibility.icon_with_space` 之所以被需要是因为 Power Line 图标的显示宽度并非始终为 1 个字符，但是图标的实际体积却是 1 个字符，这可能会造成显示重叠。如果你正在使用 Nerd Font 的 Mono 变体，那么每个图标的显示宽度都是 1，你不须要开启它
 
-**显示元素配置**
+### 显示元素配置
 - `display_elements.system_icon: true` - 显示系统图标
 - `display_elements.system_icon: false` - 不显示系统图标
 
@@ -122,21 +124,16 @@ $env.NUPRMCONFIG = {
 - `display_elements.exit: true` - 显示退出码信息
 - `display_elements.exit: false` - 不显示退出码信息
 
-**显示元素详细设置**
-- `elements.git.dirty: true` - 如果检测到未暂存的更改，在 Git 分支名称后附加 `*` 指示符。
-- `elements.git.dirty: false` - 即使检测到未暂存的更改，也不在 Git 分支名称后附加 `*` 指示符。
-
-- `elements.git.staged: true` - 如果检测到已暂存的更改，在分支名称后附加 `+` 指示符。
-- `elements.git.staged: false` - 即使检测到已暂存的更改，也不分支名称后附加 `+` 指示符。
-
-- `elements.time.startup_threshold: 0.5sec` - 当启动时间大于等于指定时间时显示时间信息
-- `elements.time.execution_threshold: 0.5sec` - 当运行时间大于等于指定时间时显示时间信息
-
-**目录缩写配置**  
+### 元素配置  
+#### 目录缩写配置  
 nuprm 支持智能目录缩写功能，让长路径显示更加短。
 
 - `elements.path.abbreviation.enabled: true` - 启用目录缩写
 - `elements.path.abbreviation.enabled: false` - 禁用目录缩写
+
+- `elements.path.abbreviation.symbol: "…"` - 设置用于提示被缩写显示的符号
+  - 例如目录为 `~/aaaaaa/bbbbbb/cccccc/dddddd` 在 `symbol` = "…" 并且 `start_from_end` = 3 并且 `display_chars` = 2 的情况下会被缩写为 `~/aa…/bb…/cccccc/dddddd`
+  > `symbol` 允许多个字符，并且它的长度不会被算入 `display_chars`，若 `display_chars` + `symbol` 的长度 ≥ 路径本身的长度会直接显示目录全称，这是为了避免缩写后比缩写长的情况
 
 - `elements.path.abbreviation.start_from_end: 3` - 从倒数第几个目录开始缩写
   - 设置为 `0` 禁用从倒数开始缩写，显示完整路径
@@ -151,10 +148,6 @@ nuprm 支持智能目录缩写功能，让长路径显示更加短。
 - `elements.path.abbreviation.display_chars: 2` - 缩写后显示几个字符
   - 例如设置为 3：`/home/username/.test/123456/demo/path` 会显示为 `~/.te/12/demo/path`
 
-- `elements.path.abbreviation.symbol: "…"` - 设置提示显示被缩写的符号
-  - 例如目录为 `~/aaaaaa/bbbbbb/cccccc/dddddd` 在 `symbol` = "…" 并且 `start_from_end` = 3 并且 `display_chars` = 2 的情况下会被缩写为 `~/aa…/bb…/cccccc/dddddd`
-  > `symbol` 允许多个字符，并且它的长度不会被算入 `display_chars`，若 `display_chars` + `symbol` 的长度 ≥ 路径本身的长度会直接显示目录全称，这是为了避免缩写后比缩写长的情况
-
 - `elements.path.abbreviation.abbreviate_home: true` - 启用家目录缩写为 `~`
 - `elements.path.abbreviation.abbreviate_home: false` - 禁用家目录缩写
 
@@ -162,7 +155,18 @@ nuprm 支持智能目录缩写功能，让长路径显示更加短。
   - 您可以添加自定义目录缩写，例如将 `~/Documents` 设置为 `📄`，将家目录设置为 `🏠`
   > 如果你想要把家目录重新设置缩写显示，你必须禁用 `elements.path.abbreviation.abbreviate_home`
 
-#### 主题管理
+#### Git 配置  
+- `elements.git.dirty: true` - 如果检测到未暂存的更改，在 Git 分支名称后附加 `*` 指示符
+- `elements.git.dirty: false` - 即使检测到未暂存的更改，也不在 Git 分支名称后附加 `*` 指示符
+
+- `elements.git.staged: true` - 如果检测到已暂存的更改，在分支名称后附加 `+` 指示符
+- `elements.git.staged: false` - 即使检测到已暂存的更改，也不在分支名称后附加 `+` 指示符
+
+### 时间配置  
+- `elements.time.startup_threshold: 0.5sec` - 当启动时间大于等于指定时间时显示时间信息
+- `elements.time.execution_threshold: 0.5sec` - 当运行时间大于等于指定时间时显示时间信息
+
+### 主题管理
 您可以使用 `nuprm theme list` 命令来查看可用的主题：
 > 使用 `nuprm theme list --preview` 可以预览提示符
 
@@ -200,10 +204,12 @@ exec $nu.current-exe
 
 </details>
 
+---
+
 ## 脚本报错？
 
 <details>
-  <summary>（如果脚本出现了报错请预览这里）</summary>
+  <summary>（如果脚本出现了报错请点击这里）</summary>
 
 ```nushell
 # => Error: nu::parser::unknown_flag
@@ -286,6 +292,6 @@ exec $nu.current-exe
 # =>         run as parsing occurs before anything is evaluated
 ```
 
-如果报错<br>``module ... not found``<br>那就是你常量 `nuprm_theme` 指向的文件不存在
+如果报错<br>``module ... not found``<br>那就是常量 `nuprm_theme` 指向的文件不存在
 
 </details>

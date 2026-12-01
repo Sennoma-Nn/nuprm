@@ -39,13 +39,6 @@ Add the following to your Nushell environment variables file (`config env`):
 $env.NUPRMCONFIG = {
     enabled: true,
     use_full_name: true,
-    directory_abbreviation: {
-        enabled: true,
-        start_from_end: 3,
-        display_chars: 2,
-        abbreviate_home: true,
-        custom_abbreviate_mappings: {}
-    },
     compatibility: {
         path_url: true,
         true_color: true,
@@ -61,6 +54,16 @@ $env.NUPRMCONFIG = {
         exit: true
     },
     elements: {
+        path: {
+            abbreviation: {
+                enabled: true,
+                symbol: "…",
+                start_from_end: 3,
+                display_chars: 2,
+                abbreviate_home: true,
+                custom_abbreviate_mappings: {}
+            }
+        },
         git: {
             dirty: true,
             staged: true
@@ -73,57 +76,33 @@ $env.NUPRMCONFIG = {
 }
 ```
 
+---
+
 <details>
   <summary>(Click here for detailed configuration)</summary>
 
-**Enable nuprm**
+### Enable nuprm
 - `enabled: true` - Enable nuprm
 - `enabled: false` - Disable nuprm
 
-**Display full name**
+### Display full name
 - `use_full_name: true` - Display user's full name
 - `use_full_name: false` - Display username
 
-**True color support**
+### True color support
 - `compatibility.true_color: true` - Enable true color support
 - `compatibility.true_color: false` - Disable true color support
 
-**Path URL support**
+### Path URL support
 - `compatibility.path_url: true` - Enable path URL support
 - `compatibility.path_url: false` - Disable path URL support
 
-**Power Line icon space**
+### Power Line icon space
 - `compatibility.icon_with_space: true` - Add space after the Power Line icon
 - `compatibility.icon_with_space: false` - Do not add space after the Power Line icon
-  > `compatibility.icon_with_space` is needed because the display width of Powerline icons isn't always 1 character, even though the actual space the icon occupies is 1 character. Without it, this could cause visual overlapping. If you are using the Mono variant of a Nerd Font, where the display width of each icon is exactly 1, this option is not needed
+  > `compatibility.icon_with_space` is needed because the display width of Power Line icons isn't always 1 character, even though the actual space the icon occupies is 1 character. Without it, this could cause visual overlapping. If you are using the Mono variant of a Nerd Font, where the display width of each icon is exactly 1, this option is not needed
 
-**Directory abbreviation configuration**  
-nuprm supports intelligent directory abbreviation to make long paths more readable.
-
-- `directory_abbreviation.enabled: true` - Enable directory abbreviation
-- `directory_abbreviation.enabled: false` - Disable directory abbreviation
-
-- `directory_abbreviation.start_from_end: 3` - Start abbreviation from the Nth directory from the end
-  - Set to `0` to disable abbreviation from the end, showing full path
-  - Example: `~/.test/aaa/bbb/ccc/ddd/eee/fff/ggg` display effects with different settings:
-    - 0: `~/.test/aaa/bbb/ccc/ddd/eee/fff/ggg`
-    - 1: `~/.t/a/b/c/d/e/f/g`
-    - 2: `~/.t/a/b/c/d/e/f/ggg`
-    - 3: `~/.t/a/b/c/d/e/fff/ggg`
-    - 4: `~/.t/a/b/c/d/eee/fff/ggg`
-    - 5: `~/.t/a/b/c/ddd/eee/fff/ggg`
-
-- `directory_abbreviation.display_chars: 2` - Number of characters to display after abbreviation
-  - For example, set to 3: `/home/username/.test/123456/demo/path` will display as `~/.tes/123/demo/path`
-
-- `directory_abbreviation.abbreviate_home: true` - Enable home directory abbreviation to `~`
-- `directory_abbreviation.abbreviate_home: false` - Disable home directory abbreviation
-
-- `directory_abbreviation.custom_abbreviate_mappings: {}` - Custom special directory abbreviations
-  - You can add custom directory abbreviations, for example set `~/Documents` to `📄`, set home directory to `🏠`
-  > If you want to customize the home directory abbreviation display, you must disable `directory_abbreviation.abbreviate_home`
-
-**Display elements configuration**
+### Display elements configuration
 - `display_elements.system_icon: true` - Display system icon
 - `display_elements.system_icon: false` - Do not display system icon
 
@@ -145,16 +124,49 @@ nuprm supports intelligent directory abbreviation to make long paths more readab
 - `display_elements.exit: true` - Display exit code information
 - `display_elements.exit: false` - Do not display exit code information
 
+### Elements configuration  
+#### Directory abbreviation configuration  
+nuprm supports intelligent directory abbreviation to make long paths more readable.
+
+- `elements.path.abbreviation.enabled: true` - Enable directory abbreviation
+- `elements.path.abbreviation.enabled: false` - Disable directory abbreviation
+
+- `elements.path.abbreviation.symbol: "…"` - Set the symbol shown for abbreviated directories
+  - For example, when the directory is `~/aaaaaa/bbbbbb/cccccc/dddddd`, with `symbol` = "…", `start_from_end` = 3, and `display_chars` = 2, it will be abbreviated as `~/aa…/bb…/cccccc/dddddd`
+  > `symbol` can contain multiple characters, and its length is not counted toward `display_chars`. If the length of `display_chars` + `symbol` is greater than or equal to the directory name's length, the full directory name will be displayed directly. This avoids the abbreviated form being longer than the original.
+
+- `elements.path.abbreviation.start_from_end: 3` - Start abbreviating from the Nth directory from the end
+  - Set to `0` to disable abbreviation from the end and show the full path
+  - Example: `~/.test/aaa/bbb/ccc/ddd/eee/fff/ggg` displays as follows under different settings:
+    - 0: `~/.test/aaa/bbb/ccc/ddd/eee/fff/ggg`
+    - 1: `~/.t/a/b/c/d/e/f/g`
+    - 2: `~/.t/a/b/c/d/e/f/ggg`
+    - 3: `~/.t/a/b/c/d/e/fff/ggg`
+    - 4: `~/.t/a/b/c/d/eee/fff/ggg`
+    - 5: `~/.t/a/b/c/ddd/eee/fff/ggg`
+
+- `elements.path.abbreviation.display_chars: 2` - Number of characters to display after abbreviation
+  - For example, set to 3: `/home/username/.test/123456/demo/path` will display as `~/.te/12/demo/path`
+
+- `elements.path.abbreviation.abbreviate_home: true` - Enable home directory abbreviation to `~`
+- `elements.path.abbreviation.abbreviate_home: false` - Disable home directory abbreviation
+
+- `elements.path.abbreviation.custom_abbreviate_mappings: {}` - Custom special directory abbreviations
+  - You can add custom directory abbreviations, for example set `~/Documents` to `📄`, set home directory to `🏠`
+  > If you want to customize the home directory abbreviation display, you must disable `elements.path.abbreviation.abbreviate_home`
+
+#### Git configuration  
 - `elements.git.dirty: true` - Appends the `*` indicator after the Git branch name if unstaged changes are detected
 - `elements.git.dirty: false` - Does not append the `*` indicator after the Git branch name, even if unstaged changes are detected
 
 - `elements.git.staged: true` - Appends the `+` indicator after the branch name if staged changes are detected
 - `elements.git.staged: false` - Does not append the `+` indicator after the branch name, even if staged changes are detected
 
+#### Time configuration  
 - `elements.time.startup_threshold: 0.5sec` - Display time information when the startup time is greater than or equal to the specified time
 - `elements.time.execution_threshold: 0.5sec` - Display time information when the execution time is greater than or equal to the specified time
 
-#### Theme Management
+### Theme Management
 You can use the `nuprm theme list` command to view available themes:
 > Using `nuprm theme list --preview` allows you to preview the prompt
 
@@ -214,7 +226,7 @@ exec $nu.current-exe
 # =>         --sensitive(-s). Use --help for more information.
 ```
 
-If you get the error<br>``The `get` command doesn't have flag `-o`.``<br>then your Nushell version is below 0.105.0
+If you get the error<br>``The `get` command doesn't have flag `-o`.``<br>then your Nushell version is below 0.105.0, you need to upgrade Nushell
 
 ---
 
