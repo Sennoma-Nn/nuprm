@@ -128,8 +128,8 @@ def config-check [] {
         $.display_elements.system_icon, $.display_elements.hostname, $.display_elements.git,
         $.display_elements.shells, $.display_elements.startup_time, $.display_elements.execution_time, $.display_elements.exit_code,
         $.compatibility.url, $.compatibility.true_color, $.compatibility.icon_with_space,
-        $.elements.name.full_name.enabled, $.elements.path.abbreviation.truncate.enabled, $.elements.path.abbreviation.replace.enabled,
-        $.elements.git.dirty, $.elements.git.staged
+        $.elements.name.full_name.enabled, $.elements.name.full_name.custom.enabled, $.elements.path.abbreviation.truncate.enabled,
+        $.elements.path.abbreviation.replace.enabled, $.elements.git.dirty, $.elements.git.staged
     ]
     let bool_configs_error_list = find-config-type-error -n $bool_configs ["bool"]
     if ($bool_configs_error_list | length) > 0 {

@@ -3,13 +3,13 @@
   <b>Nu</b>shell <b>Pr</b>ompt <b>M</b>anager
 </h1>
 
-## 介绍
+# 介绍
 
 **NuPrm** 是一个 Nushell 的主题框架以及主题管理脚本，它让您可以轻松地在不同的提示符主题之间切换，自定义 Nushell 提示符的外观，并通过环境变量管理提示符配置，同时使用 Nushell 脚本编写并且集成了 Nushell 的一些功能，并且提供了一些常用的接口让你能更方便的构建提示符
 
 > NuPrm 和 Oh-My-Posh 等项目有一个设计上的**差异**就是 NuPrm 允许在不修改主题文件的情况下对提示符的详细格式进行设置
 
-## 安装
+# 安装
 
 > `~/.config/nuprm` 目录可以修改为你想指定的任意目录，只要你的 `$nuprm_path` 常量正确的指向 `git clone` 到的位置
 
@@ -31,16 +31,15 @@
     exec $nu.current-exe
     ```
 
-## 配置
+# 配置
 
 在您的 Nushell 环境变量文件（`config env`）中添加以下内容：
 
 ```nushell
 $env.NUPRMCONFIG = {
     enabled: true,
-    use_full_name: true,
     compatibility: {
-        path_url: true,
+        url: true,
         true_color: true,
         icon_with_space: true
     },
@@ -51,17 +50,32 @@ $env.NUPRMCONFIG = {
         shells: true,
         startup_time: true,
         execution_time: true,
-        exit: true
+        exit_code: true
     },
     elements: {
+        name: {
+            full_name: {
+                enabled: false,
+                custom: {
+                    enabled: false,
+                    name: ""
+                }
+            }
+        },
         path: {
             abbreviation: {
-                enabled: true,
-                symbol: "…",
-                start_from_end: 3,
-                display_chars: 2,
-                abbreviate_home: true,
-                custom_abbreviate_mappings: {}
+                truncate: {
+                    enabled: true,
+                    symbol: "…",
+                    start_from_end: 3,
+                    display_chars: 2
+                },
+                replace: {
+                    enabled: true,
+                    map: {
+                      "~": "~"
+                    }
+                }
             }
         },
         git: {
@@ -78,31 +92,30 @@ $env.NUPRMCONFIG = {
 
 ---
 
+# 详细配置
+
 <details>
   <summary>（详细配置请点击这里）</summary>
 
-### 启用 nuprm
+## 启用 nuprm
 - `enabled: true` - 启用 nuprm
 - `enabled: false` - 禁用 nuprm
 
-### 显示全名
-- `use_full_name: true` - 显示用户全名
-- `use_full_name: false` - 显示用户名
-
+## 兼容性配置
 ### 真彩色支持
 - `compatibility.true_color: true` - 启用真彩色支持
 - `compatibility.true_color: false` - 禁用真彩色支持
 
 ### 路径 URL 支持
-- `compatibility.path_url: true` - 启用路径 URL 支持
-- `compatibility.path_url: false` - 禁用路径 URL 支持
+- `compatibility.url: true` - 启用路径 URL 支持
+- `compatibility.url: false` - 禁用路径 URL 支持
 
 ### Power Line 图标间距
 - `compatibility.icon_with_space: true` - 在 Power Line 图标后添加空格
 - `compatibility.icon_with_space: false` - 在 Power Line 图标后不添加空格
   > `compatibility.icon_with_space` 之所以被需要是因为 Power Line 图标的显示宽度并非始终为 1 个字符，但是图标的实际体积却是 1 个字符，这可能会造成显示重叠。如果你正在使用 Nerd Font 的 Mono 变体，那么每个图标的显示宽度都是 1，你不须要开启它
 
-### 显示元素配置
+## 显示元素配置
 - `display_elements.system_icon: true` - 显示系统图标
 - `display_elements.system_icon: false` - 不显示系统图标
 
@@ -121,21 +134,32 @@ $env.NUPRMCONFIG = {
 - `display_elements.execution_time: true` - 显示运行时间信息
 - `display_elements.execution_time: false` - 不显示运行时间信息
 
-- `display_elements.exit: true` - 显示退出码信息
-- `display_elements.exit: false` - 不显示退出码信息
+- `display_elements.exit_code: true` - 显示退出码信息
+- `display_elements.exit_code: false` - 不显示退出码信息
 
-### 元素配置  
-#### 目录缩写配置  
-nuprm 支持智能目录缩写功能，让长路径显示更加短。
+## 元素配置  
+### 用户名配置  
+#### 显示全名
+- `elements.name.full_name.enabled: true` - 使用用户全名
+- `elements.name.full_name.enabled: false` - 不使用用户全名
 
-- `elements.path.abbreviation.enabled: true` - 启用目录缩写
-- `elements.path.abbreviation.enabled: false` - 禁用目录缩写
+- `elements.name.full_name.custom.enabled: true` - 使用自定义用户全名
+- `elements.name.full_name.custom.enabled: false` - 不使用自定义用户全名
 
-- `elements.path.abbreviation.symbol: "…"` - 设置用于提示被缩写显示的符号
+- `elements.name.full_name.custom.name: ""` - 自定义显示用户全名
+
+### 目录缩写配置  
+nuprm 支持目录缩写功能，缩写分为两个部分；**截断**可以让长路径显示更加短；**替换**可以把特定的目录显示为特定字符，类似默认下的把用户家目录缩写为 `~` 字符
+
+#### 截断
+- `elements.path.abbreviation.truncate.enabled: true` - 启用目录截断缩写
+- `elements.path.abbreviation.truncate.enabled: false` - 禁用目录截断缩写
+
+- `elements.path.abbreviation.truncate.symbol: "…"` - 设置用于提示被缩写显示的符号
   - 例如目录为 `~/aaaaaa/bbbbbb/cccccc/dddddd` 在 `symbol` = "…" 并且 `start_from_end` = 3 并且 `display_chars` = 2 的情况下会被缩写为 `~/aa…/bb…/cccccc/dddddd`
   > `symbol` 允许多个字符，并且它的长度不会被算入 `display_chars`，若 `display_chars` + `symbol` 的长度 ≥ 路径本身的长度会直接显示目录全称，这是为了避免缩写后比缩写长的情况
 
-- `elements.path.abbreviation.start_from_end: 3` - 从倒数第几个目录开始缩写
+- `elements.path.abbreviation.truncate.start_from_end: 3` - 从倒数第几个目录开始缩写
   - 设置为 `0` 禁用从倒数开始缩写，显示完整路径
   - 例如：`~/.test/aaa/bbb/ccc/ddd/eee/fff/ggg` 在不同设置下的显示效果：
     - 0: `~/.test/aaa/bbb/ccc/ddd/eee/fff/ggg`
@@ -145,17 +169,17 @@ nuprm 支持智能目录缩写功能，让长路径显示更加短。
     - 4: `~/.t/a/b/c/d/eee/fff/ggg`
     - 5: `~/.t/a/b/c/ddd/eee/fff/ggg`
 
-- `elements.path.abbreviation.display_chars: 2` - 缩写后显示几个字符
+- `elements.path.abbreviation.truncate.display_chars: 2` - 缩写后显示几个字符
   - 例如设置为 3：`/home/username/.test/123456/demo/path` 会显示为 `~/.te/12/demo/path`
 
-- `elements.path.abbreviation.abbreviate_home: true` - 启用家目录缩写为 `~`
-- `elements.path.abbreviation.abbreviate_home: false` - 禁用家目录缩写
+#### 替换
+- `elements.path.abbreviation.replace.enabled: true` - 启用目录替换缩写
+- `elements.path.abbreviation.replace.enabled: false` - 禁用目录替换缩写
 
-- `elements.path.abbreviation.custom_abbreviate_mappings: {}` - 自定义特殊目录缩写
-  - 您可以添加自定义目录缩写，例如将 `~/Documents` 设置为 `📄`，将家目录设置为 `🏠`
-  > 如果你想要把家目录重新设置缩写显示，你必须禁用 `elements.path.abbreviation.abbreviate_home`
+- `elements.path.abbreviation.replace.map: {}` - 自定义目录替换缩写
+  - 例如将 `~/Documents` 设置为 `📄`，将家目录设置为 `~` 或者是 Emoji 符号 `🏠`
 
-#### Git 配置  
+### Git 配置  
 - `elements.git.dirty: true` - 如果检测到未暂存的更改，在 Git 分支名称后附加 `*` 指示符
 - `elements.git.dirty: false` - 即使检测到未暂存的更改，也不在 Git 分支名称后附加 `*` 指示符
 
@@ -166,7 +190,7 @@ nuprm 支持智能目录缩写功能，让长路径显示更加短。
 - `elements.time.startup_threshold: 0.5sec` - 当启动时间大于等于指定时间时显示时间信息
 - `elements.time.execution_threshold: 0.5sec` - 当运行时间大于等于指定时间时显示时间信息
 
-### 主题管理
+## 主题管理
 您可以使用 `nuprm theme list` 命令来查看可用的主题：
 > 使用 `nuprm theme list --preview` 可以预览提示符
 
@@ -206,7 +230,7 @@ exec $nu.current-exe
 
 ---
 
-## 脚本报错？
+# 脚本报错？
 
 <details>
   <summary>（如果脚本出现了报错请点击这里）</summary>

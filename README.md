@@ -38,9 +38,8 @@ Add the following to your Nushell environment variables file (`config env`):
 ```nushell
 $env.NUPRMCONFIG = {
     enabled: true,
-    use_full_name: true,
     compatibility: {
-        path_url: true,
+        url: true,
         true_color: true,
         icon_with_space: true
     },
@@ -51,17 +50,32 @@ $env.NUPRMCONFIG = {
         shells: true,
         startup_time: true,
         execution_time: true,
-        exit: true
+        exit_code: true
     },
     elements: {
+        name: {
+            full_name: {
+                enabled: false,
+                custom: {
+                    enabled: false,
+                    name: ""
+                }
+            }
+        },
         path: {
             abbreviation: {
-                enabled: true,
-                symbol: "…",
-                start_from_end: 3,
-                display_chars: 2,
-                abbreviate_home: true,
-                custom_abbreviate_mappings: {}
+                truncate: {
+                    enabled: true,
+                    symbol: "…",
+                    start_from_end: 3,
+                    display_chars: 2
+                },
+                replace: {
+                    enabled: true,
+                    map: {
+                      "~": "~"
+                    }
+                }
             }
         },
         git: {
@@ -78,31 +92,30 @@ $env.NUPRMCONFIG = {
 
 ---
 
+## Detailed Configuration
+
 <details>
   <summary>(Click here for detailed configuration)</summary>
 
-### Enable nuprm
+## Enable nuprm
 - `enabled: true` - Enable nuprm
 - `enabled: false` - Disable nuprm
 
-### Display full name
-- `use_full_name: true` - Display user's full name
-- `use_full_name: false` - Display username
-
+## Compatibility configuration
 ### True color support
 - `compatibility.true_color: true` - Enable true color support
 - `compatibility.true_color: false` - Disable true color support
 
 ### Path URL support
-- `compatibility.path_url: true` - Enable path URL support
-- `compatibility.path_url: false` - Disable path URL support
+- `compatibility.url: true` - Enable path URL support
+- `compatibility.url: false` - Disable path URL support
 
 ### Power Line icon space
 - `compatibility.icon_with_space: true` - Add space after the Power Line icon
 - `compatibility.icon_with_space: false` - Do not add space after the Power Line icon
   > `compatibility.icon_with_space` is needed because the display width of Power Line icons isn't always 1 character, even though the actual space the icon occupies is 1 character. Without it, this could cause visual overlapping. If you are using the Mono variant of a Nerd Font, where the display width of each icon is exactly 1, this option is not needed
 
-### Display elements configuration
+## Display elements configuration
 - `display_elements.system_icon: true` - Display system icon
 - `display_elements.system_icon: false` - Do not display system icon
 
@@ -121,21 +134,32 @@ $env.NUPRMCONFIG = {
 - `display_elements.execution_time: true` - Display execution time information
 - `display_elements.execution_time: false` - Do not display execution time information
 
-- `display_elements.exit: true` - Display exit code information
-- `display_elements.exit: false` - Do not display exit code information
+- `display_elements.exit_code: true` - Display exit code information
+- `display_elements.exit_code: false` - Do not display exit code information
 
-### Elements configuration  
-#### Directory abbreviation configuration  
-nuprm supports intelligent directory abbreviation to make long paths more readable.
+## Elements configuration  
+### Username configuration  
+#### Display full name
+- `elements.name.full_name.enabled: true` - Use the user's full name
+- `elements.name.full_name.enabled: false` - Do not use the user's full name
 
-- `elements.path.abbreviation.enabled: true` - Enable directory abbreviation
-- `elements.path.abbreviation.enabled: false` - Disable directory abbreviation
+- `elements.name.full_name.custom.enabled: true` - Use a custom user full name
+- `elements.name.full_name.custom.enabled: false` - Do not use a custom user full name
 
-- `elements.path.abbreviation.symbol: "…"` - Set the symbol shown for abbreviated directories
+- `elements.name.full_name.custom.name: ""` - Custom user full name to display
+
+### Directory abbreviation configuration  
+nuprm supports directory abbreviation, which consists of two parts: **truncation** makes long paths shorter; **replacement** displays specific directories as specific characters, similar to the default abbreviation of the home directory to the `~` character
+
+#### Truncate
+- `elements.path.abbreviation.truncate.enabled: true` - Enable directory truncation abbreviation
+- `elements.path.abbreviation.truncate.enabled: false` - Disable directory truncation abbreviation
+
+- `elements.path.abbreviation.truncate.symbol: "…"` - Set the symbol shown for abbreviated directories
   - For example, when the directory is `~/aaaaaa/bbbbbb/cccccc/dddddd`, with `symbol` = "…", `start_from_end` = 3, and `display_chars` = 2, it will be abbreviated as `~/aa…/bb…/cccccc/dddddd`
   > `symbol` can contain multiple characters, and its length is not counted toward `display_chars`. If the length of `display_chars` + `symbol` is greater than or equal to the directory name's length, the full directory name will be displayed directly. This avoids the abbreviated form being longer than the original.
 
-- `elements.path.abbreviation.start_from_end: 3` - Start abbreviating from the Nth directory from the end
+- `elements.path.abbreviation.truncate.start_from_end: 3` - Start abbreviating from the Nth directory from the end
   - Set to `0` to disable abbreviation from the end and show the full path
   - Example: `~/.test/aaa/bbb/ccc/ddd/eee/fff/ggg` displays as follows under different settings:
     - 0: `~/.test/aaa/bbb/ccc/ddd/eee/fff/ggg`
@@ -145,28 +169,28 @@ nuprm supports intelligent directory abbreviation to make long paths more readab
     - 4: `~/.t/a/b/c/d/eee/fff/ggg`
     - 5: `~/.t/a/b/c/ddd/eee/fff/ggg`
 
-- `elements.path.abbreviation.display_chars: 2` - Number of characters to display after abbreviation
+- `elements.path.abbreviation.truncate.display_chars: 2` - Number of characters to display after abbreviation
   - For example, set to 3: `/home/username/.test/123456/demo/path` will display as `~/.te/12/demo/path`
 
-- `elements.path.abbreviation.abbreviate_home: true` - Enable home directory abbreviation to `~`
-- `elements.path.abbreviation.abbreviate_home: false` - Disable home directory abbreviation
+#### Replace
+- `elements.path.abbreviation.replace.enabled: true` - Enable directory replacement abbreviation
+- `elements.path.abbreviation.replace.enabled: false` - Disable directory replacement abbreviation
 
-- `elements.path.abbreviation.custom_abbreviate_mappings: {}` - Custom special directory abbreviations
-  - You can add custom directory abbreviations, for example set `~/Documents` to `📄`, set home directory to `🏠`
-  > If you want to customize the home directory abbreviation display, you must disable `elements.path.abbreviation.abbreviate_home`
+- `elements.path.abbreviation.replace.map: {}` - Custom directory replacement abbreviations
+  - For example, set `~/Documents` to `📄`, and set the home directory to `~` or the Emoji `🏠`
 
-#### Git configuration  
+### Git configuration  
 - `elements.git.dirty: true` - Appends the `*` indicator after the Git branch name if unstaged changes are detected
 - `elements.git.dirty: false` - Does not append the `*` indicator after the Git branch name, even if unstaged changes are detected
 
 - `elements.git.staged: true` - Appends the `+` indicator after the branch name if staged changes are detected
 - `elements.git.staged: false` - Does not append the `+` indicator after the branch name, even if staged changes are detected
 
-#### Time configuration  
+### Time configuration  
 - `elements.time.startup_threshold: 0.5sec` - Display time information when the startup time is greater than or equal to the specified time
 - `elements.time.execution_threshold: 0.5sec` - Display time information when the execution time is greater than or equal to the specified time
 
-### Theme Management
+## Theme Management
 You can use the `nuprm theme list` command to view available themes:
 > Using `nuprm theme list --preview` allows you to preview the prompt
 

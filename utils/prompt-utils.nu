@@ -326,7 +326,7 @@ def format-pwd [
 # Abbreviate the path list
 def abbr-truncate-path []: list -> list {
     let path_list = $in
-    let truncate_enable = is-config-enable $.elements.path.abbreviation.truncate.enabled false
+    let truncate_enable = is-config-enable $.elements.path.abbreviation.truncate.enabled true
 
     let abbr_truncate_path_list = if $truncate_enable {
         let start_from_end = get-config $.elements.path.abbreviation.truncate.start_from_end 3
