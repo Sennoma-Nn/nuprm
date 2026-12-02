@@ -107,7 +107,7 @@ def config-check [] {
         }
     }
 
-    let string_configs = [$.elements.path.abbreviation.truncate.symbol]
+    let string_configs = [$.elements.name.full_name.custom.name, $.elements.path.abbreviation.truncate.symbol]
     let string_configs_error_list = find-config-type-error -n $string_configs ["string"]
     if ($string_configs_error_list | length) > 0 {
         for cfg_path in $string_configs_error_list {
