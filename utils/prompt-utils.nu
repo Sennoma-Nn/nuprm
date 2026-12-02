@@ -8,41 +8,29 @@ def is-nuprm-enabled []: nothing -> bool {
 
 # Get is full name enabled
 def is-full-name-enabled []: nothing -> bool {
-    let is_enabled = is-config-enable $.use_full_name false
+    let is_enabled = is-config-enable $.elements.name.full_name.enabled false
     return $is_enabled
 }
 
 # Init path string
-def specific-abbreviations []: string -> string {
+def abbr-rep-map []: string -> string {
     let path = $in
     let path_list = $path | path split
-    let abbr_enable = is-config-enable $.elements.path.abbreviation.enabled true
-    let abbr_home = is-config-enable $.elements.path.abbreviation.abbreviate_home true
-    let abbr_config = get-config $.elements.path.abbreviation {}
-    let specific_abbr = $abbr_config | get -o "custom_abbreviate_mappings" | default {}
-    let specific_abbr_record = $specific_abbr | transpose key value | update key {|r| $r.key | path expand --no-symlink } | transpose -rd
-    let specific_abbr_key = $specific_abbr_record | columns
-    let home_dir = $nu.home-path? | default $nu.home-dir? | default ("~" | path expand --no-symlink)
+    let rep_enable = is-config-enable $.elements.path.abbreviation.replace.enabled true
+    let rep_config = get-config $.elements.path.abbreviation.replace { }
+    let rep_map = $rep_config | get -o "map" | default { "~": "~" }
+    let rep_map_kv = $rep_map | transpose key value | update key {|r| $r.key | path expand --no-symlink } | transpose -rd
+    let rep_map_k = $rep_map_kv | columns
     
-    if not $abbr_enable {
-        return $path
-    }
-        
-    if ($specific_abbr | is-empty) and not $abbr_home {
+    if not $rep_enable {
         return $path
     }
 
     mut new_path_list = []
     for i in ($path_list | length)..1 {
         let test_path = $path_list | take $i | path join
-        if $test_path == $home_dir {
-            if $abbr_home {
-                $new_path_list ++= ["~"]
-                break
-            }
-        }
-        if $test_path in $specific_abbr_key {
-            let abbr = $specific_abbr_record | get -o $test_path | default ""
+        if $test_path in $rep_map_k {
+            let abbr = $rep_map_kv | get -o $test_path | default ""
             $new_path_list ++= [$abbr]
             break
         } else {
@@ -199,7 +187,7 @@ def is-os [
 
 # Get user name
 def get-user-name []: nothing -> string {
-    if (is-config-enable $.use_full_name false) {
+    if (is-config-enable $.elements.name.full_name.enabled false) {
         return ($env | get "FULLNAME" -o | default "")
     } else {
         let username = get-username
@@ -218,38 +206,43 @@ def get-username []: nothing -> string {
 # Get full name
 def get-full-name []: nothing -> string {
     let username = get-username
+    let custom = is-config-enable $.elements.name.full_name.custom.enabled false
 
     mut full_name = ""
 
-    try {
-        if (is-os "android") {
-            # Not supported
-            $full_name = $username
-        } else if (is-os "macos") {
-            $full_name = ^id -F
-        } else if (is-os "windows") {
-            $full_name = ^powershell -c "(Get-LocalUser -Name $env:USERNAME).FullName"
-        } else if (is-os "freebsd") {
-            $full_name = ^id -P
-                | split column ":"
-                | get "column8"
-                | first
-                | split column ","
-                | get "column0"
-                | first
-        } else {
-            $full_name = open "/etc/passwd"
-                | lines
-                | split column ":"
-                | where "column0" == $username
-                | get "column4"
-                | first
-                | split column ","
-                | get "column0"
-                | first
+    if $custom {
+        $full_name = get-config $.elements.name.full_name.custom.name ""
+    } else {
+        try {
+            if (is-os "android") {
+                # Not supported
+                $full_name = $username
+            } else if (is-os "macos") {
+                $full_name = ^id -F
+            } else if (is-os "windows") {
+                $full_name = ^powershell -c "(Get-LocalUser -Name $env:USERNAME).FullName"
+            } else if (is-os "freebsd") {
+                $full_name = ^id -P
+                    | split column ":"
+                    | get "column8"
+                    | first
+                    | split column ","
+                    | get "column0"
+                    | first
+            } else {
+                $full_name = open "/etc/passwd"
+                    | lines
+                    | split column ":"
+                    | where "column0" == $username
+                    | get "column4"
+                    | first
+                    | split column ","
+                    | get "column0"
+                    | first
+            }
+        } catch {
+            return $username
         }
-    } catch {
-        return $username
     }
 
     if not ($full_name | is-empty) {
@@ -283,7 +276,7 @@ def format-path [
     --file-url (-u)                 # Format as clickable terminal hyperlink
 ]: string -> string {
     let path = $in
-    let input_path = $path | specific-abbreviations
+    let input_path = $path | abbr-rep-map
     let input_separators = $sep_style + $new_separators
 
     mut path_list = $input_path | path split
@@ -305,7 +298,7 @@ def format-path [
         }
     }
 
-    mut new_path = $path_list | abbr_path | each {|it| $dir_style + $it } | str join $input_separators
+    mut new_path = $path_list | abbr-far-path | each {|it| $dir_style + $it } | str join $input_separators
     if $unix_root_start {
         $new_path = $input_separators + $new_path
     }
@@ -331,14 +324,14 @@ def format-pwd [
 }
 
 # Abbreviate the path list
-def abbr_path []: list -> list {
+def abbr-far-path []: list -> list {
     let path_list = $in
-    let abbreviation_enable = is-config-enable $.elements.path.abbreviation.enabled false
+    let far_enable = is-config-enable $.elements.path.abbreviation.far.enabled false
 
-    let abbreviated_path_list = if $abbreviation_enable {
-        let start_from_end = get-config $.elements.path.abbreviation.start_from_end 3
-        let display_chars = get-config $.elements.path.abbreviation.display_chars 1
-        let symbol = get-config $.elements.path.abbreviation.symbol "…"
+    let abbr_far_path_list = if $far_enable {
+        let start_from_end = get-config $.elements.path.abbreviation.far.start_from_end 3
+        let display_chars = get-config $.elements.path.abbreviation.far.display_chars 1
+        let symbol = get-config $.elements.path.abbreviation.far.symbol "…"
         let symbol_len = $symbol | str length -g
         let path_len = $path_list | length
 
@@ -358,7 +351,7 @@ def abbr_path []: list -> list {
         $path_list | enumerate | each $get_each_of_abbr_display_chars
     } else { $path_list }
 
-    return $abbreviated_path_list
+    return $abbr_far_path_list
 }
 
 # Get last directory of path
@@ -366,7 +359,7 @@ def get-path-last [
     --file-url (-u) # Format as clickable terminal hyperlink
 ]: string -> string {
     let path = $in
-    let last_path = $path | specific-abbreviations | path split | last
+    let last_path = $path | abbr-rep-map | path split | last
 
     if $file_url {
         return ($last_path | make-file-url $path)
@@ -387,9 +380,9 @@ def make-file-url [
     file_path: string # Actual path for the link
 ]: string -> string {
     let display_path = $in
-    let enable_path_url = is-config-enable $.compatibility.path_url true
+    let enable_url = is-config-enable $.compatibility.url true
 
-    if not $enable_path_url {
+    if not $enable_url {
         return $display_path
     }
 

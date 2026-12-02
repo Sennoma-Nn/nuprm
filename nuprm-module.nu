@@ -86,10 +86,11 @@ def config-check [] {
 
     let record_configs = [
         $.
-        $.elements.path.abbreviation, $.elements.path.abbreviation.custom_abbreviate_mappings,
         $.compatibility,
         $.display_elements,
-        $.elements, $.elements.git, $.elements.time
+        $.elements,
+        $.elements.path.abbreviation.far, $.elements.path.abbreviation.replace, $.elements.path.abbreviation.replace.map,
+        $.elements.name.full_name, $.elements.git, $.elements.time
     ]
     let record_configs_error_list = find-config-type-error -n $record_configs ["record"]
     if ($record_configs_error_list | length) > 0 {
@@ -98,7 +99,7 @@ def config-check [] {
         }
     }
 
-    let int_configs = [$.elements.path.abbreviation.start_from_end, $.elements.path.abbreviation.display_chars]
+    let int_configs = [$.elements.path.abbreviation.far.start_from_end, $.elements.path.abbreviation.far.display_chars]
     let int_configs_error_list = find-config-type-error -n $int_configs ["int"]
     if ($int_configs_error_list | length) > 0 {
         for cfg_path in $int_configs_error_list {
@@ -106,7 +107,7 @@ def config-check [] {
         }
     }
 
-    let string_configs = [$.elements.path.abbreviation.symbol]
+    let string_configs = [$.elements.path.abbreviation.far.symbol]
     let string_configs_error_list = find-config-type-error -n $string_configs ["string"]
     if ($string_configs_error_list | length) > 0 {
         for cfg_path in $string_configs_error_list {
@@ -123,11 +124,11 @@ def config-check [] {
     }
 
     let bool_configs = [
-        $.enabled, $.use_full_name,
-        $.elements.path.abbreviation.enabled, $.elements.path.abbreviation.abbreviate_home,
+        $.enabled,
         $.display_elements.system_icon, $.display_elements.hostname, $.display_elements.git,
         $.display_elements.shells, $.display_elements.startup_time, $.display_elements.execution_time, $.display_elements.exit,
-        $.compatibility.path_url, $.compatibility.true_color, $.compatibility.icon_with_space,
+        $.compatibility.url, $.compatibility.true_color, $.compatibility.icon_with_space,
+        $.elements.name.full_name.enabled, $.elements.path.abbreviation.far.enabled, $.elements.path.abbreviation.replace.enabled,
         $.elements.git.dirty, $.elements.git.staged
     ]
     let bool_configs_error_list = find-config-type-error -n $bool_configs ["bool"]
@@ -137,13 +138,13 @@ def config-check [] {
         }
     }
 
-    let custom_abbr_path = $.elements.path.abbreviation.custom_abbreviate_mappings
+    let custom_abbr_path = $.elements.path.abbreviation.replace.map
     let custom_abbr_map = get-config $custom_abbr_path
     if (check-config-type $custom_abbr_path ["record"]) {
         let other_type_list = $custom_abbr_map | items {|k, v| $v | describe | if $in != "string" { $k } else { null } } | where $it != null
         if ($other_type_list | length) > 0 {
             for i in $other_type_list {
-                let cfg_path = ["directory_abbreviation", "custom_abbreviate_mappings", $i] | into cell-path
+                let cfg_path = ["elements", "path", "abbreviation", "replace", "map", $i] | into cell-path
                 $labels ++= (make-error-labels $cfg_path "string")
             }
         }
