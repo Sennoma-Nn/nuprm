@@ -298,7 +298,7 @@ def format-path [
         }
     }
 
-    mut new_path = $path_list | abbr-far-path | each {|it| $dir_style + $it } | str join $input_separators
+    mut new_path = $path_list | abbr-truncate-path | each {|it| $dir_style + $it } | str join $input_separators
     if $unix_root_start {
         $new_path = $input_separators + $new_path
     }
@@ -324,14 +324,14 @@ def format-pwd [
 }
 
 # Abbreviate the path list
-def abbr-far-path []: list -> list {
+def abbr-truncate-path []: list -> list {
     let path_list = $in
-    let far_enable = is-config-enable $.elements.path.abbreviation.far.enabled false
+    let truncate_enable = is-config-enable $.elements.path.abbreviation.truncate.enabled false
 
-    let abbr_far_path_list = if $far_enable {
-        let start_from_end = get-config $.elements.path.abbreviation.far.start_from_end 3
-        let display_chars = get-config $.elements.path.abbreviation.far.display_chars 1
-        let symbol = get-config $.elements.path.abbreviation.far.symbol "…"
+    let abbr_truncate_path_list = if $truncate_enable {
+        let start_from_end = get-config $.elements.path.abbreviation.truncate.start_from_end 3
+        let display_chars = get-config $.elements.path.abbreviation.truncate.display_chars 1
+        let symbol = get-config $.elements.path.abbreviation.truncate.symbol "…"
         let symbol_len = $symbol | str length -g
         let path_len = $path_list | length
 
@@ -351,7 +351,7 @@ def abbr-far-path []: list -> list {
         $path_list | enumerate | each $get_each_of_abbr_display_chars
     } else { $path_list }
 
-    return $abbr_far_path_list
+    return $abbr_truncate_path_list
 }
 
 # Get last directory of path
@@ -463,7 +463,7 @@ def display-time []: nothing -> bool {
 
 # Get exit code
 def get-exit-code []: nothing -> number {
-    let is_show_exit = is-config-enable $.display_elements.exit true
+    let is_show_exit = is-config-enable $.display_elements.exit_code true
     if not $is_show_exit {
         return 0
     }
