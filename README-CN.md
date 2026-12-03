@@ -10,17 +10,17 @@
 > NuPrm 和 Oh-My-Posh 等项目有一个设计上的**差异**就是 NuPrm 允许在不修改主题文件的情况下对提示符的详细格式进行设置
 
 # 安装
-
 > `nuprm_root` 目录可以修改为你想指定的任意目录，只要你的 `$nuprm_root` 常量正确的指向 NuPrm 安装的位置，主题的路径在 `$"($nuprm_root)/nuprm/themes` 下
 
-- 将此仓库克隆到您的 `.config` 目录：
+## Nupm 包管理器
+- 安装 NuPrm 包：
     ```nushell
-    git clone -b stable https://github.com/Sennoma-Nn/nuprm.git ~/.config/nuprm
+    nupm install --git https://github.com/Sennoma-Nn/nuprm.git --branch stable
     ```
 
 - 在您的 Nushell 配置文件（`config nu`）中添加以下内容：
     ```nushell
-    const nuprm_root = "~/.config/nuprm"
+    const nuprm_root = "~/.config/nushell/nupm/modules"
     const nuprm_theme = $"($nuprm_root)/nuprm/themes/power-blocks.nu"
     use $"($nuprm_root)/nuprm"
     nuprm load
@@ -31,15 +31,15 @@
     exec $nu.current-exe
     ```
 
-## Nupm 包管理器
-- 安装 NuPrm 包：
+## Git 直接克隆
+- 将此仓库克隆到您的 `.config` 目录：
     ```nushell
-    nupm install --git https://github.com/Sennoma-Nn/nuprm.git
+    git clone -b stable https://github.com/Sennoma-Nn/nuprm.git ~/.config/nuprm
     ```
 
 - 在您的 Nushell 配置文件（`config nu`）中添加以下内容：
     ```nushell
-    const nuprm_root = "~/.config/nushell/nupm/modules"
+    const nuprm_root = "~/.config/nuprm"
     const nuprm_theme = $"($nuprm_root)/nuprm/themes/power-blocks.nu"
     use $"($nuprm_root)/nuprm"
     nuprm load

@@ -11,8 +11,28 @@
 
 ## Installation
 
-> You can change `~/.config/nuprm` to any directory you prefer, as long as the `$nuprm_path` constant correctly points to where you cloned the repository
+> You can change `nuprm_root` to any directory you prefer, as long as the `$nuprm_root` constant correctly points to where NuPrm is installed. Themes are located under `$"($nuprm_root)/nuprm/themes`
 
+### Nupm Package Manager
+- Install the NuPrm package:
+    ```nushell
+    nupm install --git https://github.com/Sennoma-Nn/nuprm.git --branch stable
+    ```
+
+- Add the following to your Nushell configuration file (`config nu`):
+    ```nushell
+    const nuprm_root = "~/.config/nushell/nupm/modules"
+    const nuprm_theme = $"($nuprm_root)/nuprm/themes/power-blocks.nu"
+    use $"($nuprm_root)/nuprm"
+    nuprm load
+    ```
+
+- Restart your Nushell session:
+    ```nushell
+    exec $nu.current-exe
+    ```
+
+### Direct Git Clone
 - Clone this repository into your `.config` directory:
     ```nushell
     git clone -b stable https://github.com/Sennoma-Nn/nuprm.git ~/.config/nuprm
@@ -20,9 +40,9 @@
 
 - Add the following to your Nushell configuration file (`config nu`):
     ```nushell
-    const nuprm_path = "~/.config/nuprm"
-    const nuprm_theme = $"($nuprm_path)/themes/simple-minimal.nu"
-    use $"($nuprm_path)/nuprm-module.nu" nuprm
+    const nuprm_root = "~/.config/nuprm"
+    const nuprm_theme = $"($nuprm_root)/nuprm/themes/power-blocks.nu"
+    use $"($nuprm_root)/nuprm"
     nuprm load
     ```
 
