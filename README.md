@@ -10,43 +10,42 @@
 > A key design **difference** between NuPrm and projects like Oh-My-Posh is that NuPrm lets you configure detailed prompt formatting without modifying the theme files
 
 ## Installation
-
-> You can change `nuprm_root` to any directory you prefer, as long as the `$nuprm_root` constant correctly points to where NuPrm is installed. Themes are located under `$"($nuprm_root)/nuprm/themes`
-
 ### Nupm Package Manager
-- Install the NuPrm package:
+1. Install the NuPrm package:
     ```nushell
     nupm install --git https://github.com/Sennoma-Nn/nuprm.git --branch stable
     ```
 
-- Add the following to your Nushell configuration file (`config nu`):
+2. Add the following to your Nushell configuration file (`config nu`):
     ```nushell
-    const nuprm_root = "~/.config/nushell/nupm/modules/nuprm"
+    const nuprm_root = ...
     const nuprm_theme = $"($nuprm_root)/themes/simple-minimal.nu"
-    use $"($nuprm_root)"
+    use $nuprm_root
     nuprm load
     ```
+    > The `nuprm_root` constant should be obtained by running `$env.NUPM_HOME | path join "modules" "nuprm"`. You need to manually replace the `...` in `const nuprm_root = ...` with that path
 
-- Restart your Nushell session:
+3. Restart your Nushell session:
     ```nushell
     exec $nu.current-exe
     ```
 
 ### Direct Git Clone
-- Clone this repository into your `.config` directory:
+1. Clone this repository into your `.config` directory:
     ```nushell
     git clone -b stable https://github.com/Sennoma-Nn/nuprm.git ~/.config/nuprm
     ```
 
-- Add the following to your Nushell configuration file (`config nu`):
+2. Add the following to your Nushell configuration file (`config nu`):
     ```nushell
     const nuprm_root = "~/.config/nuprm/nuprm"
     const nuprm_theme = $"($nuprm_root)/themes/simple-minimal.nu"
-    use $"($nuprm_root)"
+    use $nuprm_root
     nuprm load
     ```
+    > You can `git clone` to any directory, as long as your `$nuprm_root` constant correctly points to where you cloned the repository + `/nuprm`. For example, if you `git clone` to `/tmp/aaa`, then it would be `/tmp/aaa/nuprm`
 
-- Restart your Nushell session:
+3. Restart your Nushell session:
     ```nushell
     exec $nu.current-exe
     ```

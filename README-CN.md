@@ -10,42 +10,42 @@
 > NuPrm 和 Oh-My-Posh 等项目有一个设计上的**差异**就是 NuPrm 允许在不修改主题文件的情况下对提示符的详细格式进行设置
 
 # 安装
-> `nuprm_root` 目录可以修改为你想指定的任意目录，只要你的 `$nuprm_root` 常量正确的指向 NuPrm 安装的位置，主题的路径在 `$"($nuprm_root)/nuprm/themes` 下
-
 ## Nupm 包管理器
-- 安装 NuPrm 包：
+1. 安装 NuPrm 包：
     ```nushell
     nupm install --git https://github.com/Sennoma-Nn/nuprm.git --branch stable
     ```
 
-- 在您的 Nushell 配置文件（`config nu`）中添加以下内容：
+2. 在您的 Nushell 配置文件（`config nu`）中添加以下内容：
     ```nushell
-    const nuprm_root = "~/.config/nushell/nupm/modules/nuprm"
+    const nuprm_root = ...
     const nuprm_theme = $"($nuprm_root)/themes/simple-minimal.nu"
-    use $"($nuprm_root)"
+    use $nuprm_root
     nuprm load
     ```
+    > `nuprm_root` 常量应当由 `$env.NUPM_HOME | path join "modules" "nuprm"` 执行得到，你需要将 `const nuprm_root = ...` 的 `...` 手动替换为该路径
 
-- 重启您的 Nushell 会话。
+3. 重启您的 Nushell 会话。
     ```nushell
     exec $nu.current-exe
     ```
 
 ## Git 直接克隆
-- 将此仓库克隆到您的 `.config` 目录：
+1. 将此仓库克隆到您的 `.config` 目录：
     ```nushell
     git clone -b stable https://github.com/Sennoma-Nn/nuprm.git ~/.config/nuprm
     ```
 
-- 在您的 Nushell 配置文件（`config nu`）中添加以下内容：
+2. 在您的 Nushell 配置文件（`config nu`）中添加以下内容：
     ```nushell
     const nuprm_root = "~/.config/nuprm/nuprm"
     const nuprm_theme = $"($nuprm_root)/themes/simple-minimal.nu"
-    use $"($nuprm_root)"
+    use $nuprm_root
     nuprm load
     ```
+    > 你可以 `git clone` 到任意目录，只要你的 `$nuprm_root` 常量正确的指向 `git clone` 到的位置 + `/nuprm` 就可以，比如你 `git clone` 到 `/tmp/aaa` 那么就是 `/tmp/aaa/nuprm`
 
-- 重启您的 Nushell 会话。
+3. 重启您的 Nushell 会话。
     ```nushell
     exec $nu.current-exe
     ```
