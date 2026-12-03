@@ -16,13 +16,13 @@ def is-full-name-enabled []: nothing -> bool {
 def abbr-rep-map []: string -> string {
     let path = $in
     let path_list = $path | path split
-    let rep_enable = is-config-enable $.elements.path.abbreviation.replace.enabled true
+    let rep_enabled = is-config-enable $.elements.path.abbreviation.replace.enabled true
     let rep_config = get-config $.elements.path.abbreviation.replace { }
     let rep_map = $rep_config | get -o "map" | default { "~": "~" }
     let rep_map_kv = $rep_map | transpose key value | update key {|r| $r.key | path expand --no-symlink } | transpose -rd
     let rep_map_k = $rep_map_kv | columns
     
-    if not $rep_enable {
+    if not $rep_enabled {
         return $path
     }
 
@@ -50,7 +50,7 @@ def get-git-branch []: nothing -> string {
             | str trim
     }
 
-    let branch = try { do -i $get_branch } catch { "" }
+    let branch = try { do $get_branch } catch { "" }
     return $branch
 }
 
@@ -71,7 +71,7 @@ def get-is-git-dirty []: nothing -> bool {
             | not $in
     }
 
-    let dirty = try { do -i $get_dirty } catch { false }
+    let dirty = try { do $get_dirty } catch { false }
     return $dirty
 }
 
@@ -84,13 +84,13 @@ def git-has-staged []: nothing -> bool {
     }
 
     let get_staged = {
-        ^git diff-index --cached --quiet HEAD
+        ^git diff --cached --quiet
             | complete
-            | get -o "exit_code"
+            | get exit_code
             | $in != 0
     }
 
-    let staged = try { do -i $get_staged } catch { false }
+    let staged = try { do $get_staged } catch { false }
     return $staged
 }
 
@@ -326,9 +326,9 @@ def format-pwd [
 # Abbreviate the path list
 def abbr-truncate-path []: list -> list {
     let path_list = $in
-    let truncate_enable = is-config-enable $.elements.path.abbreviation.truncate.enabled true
+    let truncate_enabled = is-config-enable $.elements.path.abbreviation.truncate.enabled true
 
-    let abbr_truncate_path_list = if $truncate_enable {
+    let abbr_truncate_path_list = if $truncate_enabled {
         let start_from_end = get-config $.elements.path.abbreviation.truncate.start_from_end 3
         let display_chars = get-config $.elements.path.abbreviation.truncate.display_chars 1
         let symbol = get-config $.elements.path.abbreviation.truncate.symbol "…"
@@ -402,12 +402,12 @@ def get-path-mode []: nothing -> string {
 
 # Get execution time (ms)
 def get-time-ms []: nothing -> number {
-    let execution_time_enable = is-config-enable $.display_elements.execution_time true
-    let startup_time_enable = is-config-enable $.display_elements.startup_time true
+    let execution_time_enabled = is-config-enable $.display_elements.execution_time true
+    let startup_time_enabled = is-config-enable $.display_elements.startup_time true
     let execution_time = $env.CMD_DURATION_MS? | default 0
     let startup_time = $nu.startup-time
 
-    if not $execution_time_enable and not $startup_time_enable {
+    if not $execution_time_enabled and not $startup_time_enabled {
         return (-1)
     }
 
@@ -415,7 +415,7 @@ def get-time-ms []: nothing -> number {
     if $execution_time != "0823" {
         return ($execution_time | into int)
     } else {
-        if $startup_time_enable {
+        if $startup_time_enabled {
             return (($startup_time / 1ms) | into int)
         } else {
             return 0
@@ -434,25 +434,25 @@ def get-time-s []: nothing -> number {
 
 # Check whether timing information should be displayed
 def display-time []: nothing -> bool {
-    let execution_time_enable = is-config-enable $.display_elements.execution_time true
-    let startup_time_enable = is-config-enable $.display_elements.startup_time true
+    let execution_time_enabled = is-config-enable $.display_elements.execution_time true
+    let startup_time_enabled = is-config-enable $.display_elements.startup_time true
     let startup_threshold = get-config $.elements.time.startup_threshold 0.5sec | into duration
     let execution_threshold = get-config $.elements.time.execution_threshold 0.5sec | into duration
     let execution_time = $env.CMD_DURATION_MS? | default 0
     let time_nu_type = $execution_time | into duration --unit ms
     let startup_time = $nu.startup-time
 
-    if not $execution_time_enable and not $startup_time_enable {
+    if not $execution_time_enabled and not $startup_time_enabled {
         return false
     }
 
     if $execution_time == "0823" {
-        if $startup_time_enable {
+        if $startup_time_enabled {
             let show = $startup_time >= $startup_threshold
             return $show
         }
     } else {
-        if $execution_time_enable {
+        if $execution_time_enabled {
             let show = $time_nu_type >= $execution_threshold
             return $show
         }
