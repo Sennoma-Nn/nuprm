@@ -1,5 +1,5 @@
-use config-utils.nu *
-use internal-utils.nu icon-with-space
+use config.nu *
+use internal.nu icon-with-space
 
 # Converts RGB values to ANSI escape sequences for terminal colors
 export def color-to-ansi [

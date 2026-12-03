@@ -1,5 +1,5 @@
-use config-utils.nu *
-use internal-utils.nu *
+use config.nu *
+use internal.nu *
 
 # Get is nuprm enabled
 export def nuprm-enabled []: nothing -> bool {

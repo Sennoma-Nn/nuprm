@@ -1,4 +1,4 @@
-use config-utils.nu *
+use config.nu *
 
 # Make hyperlink for path
 export def make-file-url [

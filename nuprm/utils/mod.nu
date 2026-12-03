@@ -1,4 +1,4 @@
-use info-utils.nu *
+use info.nu *
 
 # Get prompt information
 export module get-prompt-info {
@@ -45,7 +45,7 @@ export module get-prompt-info {
     export alias path-mode = get-path-mode
 }
 
-use make-utils.nu *
+use make.nu *
 
 # Prompt make utils
 export module prompt-make-utils {

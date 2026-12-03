@@ -68,7 +68,7 @@ def show-theme [
 
 # Configuration check in load
 def config-check [] {
-    use utils/config-utils.nu *
+    use utils/config.nu *
 
     if ($env.NUPRMCONFIG? | describe) == "nothing" {
         error make --unspanned { msg: "Config not defined." }
