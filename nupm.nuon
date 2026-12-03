@@ -1,0 +1,7 @@
+{
+    name: "nuprm"
+    version: "0.2.1"
+    type: "module"
+    description: "A Nushell prompt manager and theme framework"
+    license: "MIT"
+}

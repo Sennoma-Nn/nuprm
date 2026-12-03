@@ -11,7 +11,7 @@
 
 # 安装
 
-> `~/.config/nuprm` 目录可以修改为你想指定的任意目录，只要你的 `$nuprm_path` 常量正确的指向 `git clone` 到的位置
+> `nuprm_root` 目录可以修改为你想指定的任意目录，只要你的 `$nuprm_root` 常量正确的指向 NuPrm 安装的位置，主题的路径在 `$"($nuprm_root)/nuprm/themes` 下
 
 - 将此仓库克隆到您的 `.config` 目录：
     ```nushell
@@ -20,9 +20,28 @@
 
 - 在您的 Nushell 配置文件（`config nu`）中添加以下内容：
     ```nushell
-    const nuprm_path = "~/.config/nuprm"
-    const nuprm_theme = $"($nuprm_path)/themes/simple-minimal.nu"
-    use $"($nuprm_path)/nuprm-module.nu" nuprm
+    const nuprm_root = "~/.config/nuprm"
+    const nuprm_theme = $"($nuprm_root)/nuprm/themes/power-blocks.nu"
+    use $"($nuprm_root)/nuprm"
+    nuprm load
+    ```
+
+- 重启您的 Nushell 会话。
+    ```nushell
+    exec $nu.current-exe
+    ```
+
+## Nupm 包管理器
+- 安装 NuPrm 包：
+    ```nushell
+    nupm install --git https://github.com/Sennoma-Nn/nuprm.git
+    ```
+
+- 在您的 Nushell 配置文件（`config nu`）中添加以下内容：
+    ```nushell
+    const nuprm_root = "~/.config/nushell/nupm/modules"
+    const nuprm_theme = $"($nuprm_root)/nuprm/themes/power-blocks.nu"
+    use $"($nuprm_root)/nuprm"
     nuprm load
     ```
 

@@ -4,7 +4,8 @@ use utils/prompt-utils.nu *
 def show-theme [
     theme_path: string # Theme path
 ] {
-    let utils_path = (($nuprm_path | path expand | path split) ++ ["utils", "prompt-utils.nu"] | path join | path expand)
+    const nuprm_root = path self | path dirname
+    const utils_path = [$nuprm_root, "utils", "prompt-utils.nu"] | path join | path expand
     let config_json = $env | get -o NUPRMCONFIG | default {} | to json
     let shells_index = get-prompt-info shells | if $in == "" { 0 } else { $in | into int }
     let shells_json = 0..$shells_index | each { { active: false } } | update $shells_index { active: true } | to json
@@ -158,90 +159,91 @@ def config-check [] {
     }
 }
 
-export module nuprm {
-    # Nushell Prompt Manager
-    export def main [
-        --version (-v) # Show version
-    ] {
-        if not $version {
-            let green = ansi g
-            let reset = ansi rst
-            let info = [
-                $"Run ($green)nuprm load($reset) load NuPrm!"
-                $"Run ($green)nuprm theme list -p($reset) preview theme!"
-            ]
-            $info | str join "\n" | [$in] | table --collapse | print
-        } else if $version {
-            $nuprm_path | path expand | path split | $in ++ ["nuprm-version.txt"] | path join | open $in | print
-        }
+# Nushell Prompt Manager
+export def main [
+    --version (-v) # Show version
+] {
+    if not $version {
+        let green = ansi g
+        let reset = ansi rst
+        let info = [
+            $"Run ($green)nuprm load($reset) load NuPrm!"
+            $"Run ($green)nuprm theme list -p($reset) preview theme!"
+        ]
+        $info | str join "\n" | [$in] | table --collapse | print
+    } else if $version {
+        const nuprm_root = path self | path dirname
+        $nuprm_root | path expand | path split | $in ++ ["nuprm-version.txt"] | path join | open $in | print
     }
+}
 
-    # Load nuprm
-    export def --env load [] {
+# Load nuprm
+export def --env load [] {
+    try {
+        config-check
+
+        let is_enable = get-prompt-info nuprm-enabled
+
+        if (get-prompt-info full-name-enabled) {
+            if ($env.FULLNAME? == null) {
+                $env.FULLNAME = get-prompt-info full-name
+            }
+        }
+
+        if $is_enable {
+            use $nuprm_theme nuprm-theme
+
+            $env.PROMPT_COMMAND = {|| nuprm-theme get-prompt-command-left }
+            $env.PROMPT_COMMAND_RIGHT = {|| nuprm-theme get-prompt-command-right }
+            $env.PROMPT_INDICATOR = {|| nuprm-theme get-prompt-indicator }
+            $env.PROMPT_MULTILINE_INDICATOR = {|| nuprm-theme get-prompt-multiline-indicator }
+            $env.PROMPT_INDICATOR_VI_INSERT = {|| nuprm-theme get-prompt-indicator-vi-insert }
+            $env.PROMPT_INDICATOR_VI_NORMAL = {|| nuprm-theme get-prompt-indicator-vi-normal }
+            $env.TRANSIENT_PROMPT_COMMAND = {|| nuprm-theme get-transient-prompt-command }
+            $env.TRANSIENT_PROMPT_COMMAND_RIGHT = {|| nuprm-theme get-transient-prompt-command-right }
+            $env.TRANSIENT_PROMPT_INDICATOR = {|| nuprm-theme get-transient-prompt-indicator }
+            $env.TRANSIENT_PROMPT_MULTILINE_INDICATOR = {|| nuprm-theme get-transient-prompt-multiline-indicator }
+            $env.TRANSIENT_PROMPT_INDICATOR_VI_INSERT = {|| nuprm-theme get-transient-prompt-indicator-vi-insert }
+            $env.TRANSIENT_PROMPT_INDICATOR_VI_NORMAL = {|| nuprm-theme get-transient-prompt-indicator-vi-normal }
+        }
+    } catch {|e|
+        print $"(ansi r)NuPrm ERROR!(ansi rst)\n" $e.rendered
+    }
+}
+
+export module theme {
+    # List all available prompt themes
+    export def list [
+        --preview (-p) # Preview theme
+    ] {
+        const nuprm_root = path self | path dirname
+
         try {
-            config-check
-
-            let is_enable = get-prompt-info nuprm-enabled
-
-            if (get-prompt-info full-name-enabled) {
-                if ($env.FULLNAME? == null) {
-                    $env.FULLNAME = get-prompt-info full-name
-                }
-            }
-
-            if $is_enable {
-                use $nuprm_theme nuprm-theme
-
-                $env.PROMPT_COMMAND = {|| nuprm-theme get-prompt-command-left }
-                $env.PROMPT_COMMAND_RIGHT = {|| nuprm-theme get-prompt-command-right }
-                $env.PROMPT_INDICATOR = {|| nuprm-theme get-prompt-indicator }
-                $env.PROMPT_MULTILINE_INDICATOR = {|| nuprm-theme get-prompt-multiline-indicator }
-                $env.PROMPT_INDICATOR_VI_INSERT = {|| nuprm-theme get-prompt-indicator-vi-insert }
-                $env.PROMPT_INDICATOR_VI_NORMAL = {|| nuprm-theme get-prompt-indicator-vi-normal }
-                $env.TRANSIENT_PROMPT_COMMAND = {|| nuprm-theme get-transient-prompt-command }
-                $env.TRANSIENT_PROMPT_COMMAND_RIGHT = {|| nuprm-theme get-transient-prompt-command-right }
-                $env.TRANSIENT_PROMPT_INDICATOR = {|| nuprm-theme get-transient-prompt-indicator }
-                $env.TRANSIENT_PROMPT_MULTILINE_INDICATOR = {|| nuprm-theme get-transient-prompt-multiline-indicator }
-                $env.TRANSIENT_PROMPT_INDICATOR_VI_INSERT = {|| nuprm-theme get-transient-prompt-indicator-vi-insert }
-                $env.TRANSIENT_PROMPT_INDICATOR_VI_NORMAL = {|| nuprm-theme get-transient-prompt-indicator-vi-normal }
-            }
+            if $preview { config-check }
         } catch {|e|
             print $"(ansi r)NuPrm ERROR!(ansi rst)\n" $e.rendered
+            return
+        }
+
+        use theme-list.nu theme_list
+
+        let theme_name_list = $theme_list | sort
+        $theme_name_list | each {|i|
+            let theme_name = $i
+            let theme_path = (($nuprm_root | path expand | path split) ++ ["themes", $theme_name] | path join | path expand)
+            let preview_info = if $preview { show-theme $theme_path }
+            let table = $preview_info | table --theme thin
+            let info_table = if $preview { { information: $table } } else { { } }
+
+            return {
+                name: $theme_name,
+                ...$info_table
+            }
         }
     }
 
-    export module theme {
-        # List all available prompt themes
-        export def list [
-            --preview (-p) # Preview theme
-        ] {
-            try {
-                if $preview { config-check }
-            } catch {|e|
-                print $"(ansi r)NuPrm ERROR!(ansi rst)\n" $e.rendered
-                return
-            }
-
-            use theme-list.nu theme_list
-
-            let theme_name_list = $theme_list | sort
-            $theme_name_list | each {|i|
-                let theme_name = $i
-                let theme_path = (($nuprm_path | path expand | path split) ++ ["themes", $theme_name] | path join | path expand)
-                let preview_info = if $preview { show-theme $theme_path }
-                let table = $preview_info | table --theme thin
-                let info_table = if $preview { { information: $table } } else { { } }
-
-                return {
-                    name: $theme_name,
-                    ...$info_table
-                }
-            }
-        }
-
-        # Show theme
-        export alias show = show-theme
-    }
-
-    export use theme
+    # Show theme
+    export alias show = show-theme
 }
+
+export use theme
