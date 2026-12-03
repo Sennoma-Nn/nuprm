@@ -1,13 +1,14 @@
 use config-utils.nu *
+use internal-utils.nu *
 
 # Get is nuprm enabled
-def is-nuprm-enabled []: nothing -> bool {
+export def nuprm-enabled []: nothing -> bool {
     let is_enabled = is-config-enable $.enabled false
     return $is_enabled
 }
 
 # Get is full name enabled
-def is-full-name-enabled []: nothing -> bool {
+export def is-full-name-enabled []: nothing -> bool {
     let is_enabled = is-config-enable $.elements.name.full_name.enabled false
     return $is_enabled
 }
@@ -95,7 +96,7 @@ def git-has-staged []: nothing -> bool {
 }
 
 # Retrieves current git branch information with optional formatting
-def get-git-info [
+export def get-git-info [
     --dirty-char (-d) = "*"     # Character to display when working directory is dirty
     --staged-char (-s) = "+"    # Character to display when there are staged changes
 ]: nothing -> string {
@@ -122,7 +123,7 @@ def get-git-info [
 }
 
 # Gets current shells index from directory stack with display options
-def get-where-shells [
+export def get-where-shells [
     --dont-display-shells-if-not-used-shells (-d)  # Suppress output when only 1 shell exists
 ]: nothing -> string {
     let is_show_shells = is-config-enable $.display_elements.shells true
@@ -155,38 +156,8 @@ def get-where-shells [
     }
 }
 
-# Converts RGB values to ANSI escape sequences for terminal colors
-def color2ansi [
-    r: int              # Red component (0-255)
-    g: int              # Green component (0-255)
-    b: int              # Blue component (0-255)
-    color_type: string  # Color type: "fg" (foreground) or "bg" (background)
-    ansi_color: string  # If not enabled true_color use this (ansi m's arg (\e[?m))
-]: nothing -> string {
-    let is_true_color = is-config-enable $.compatibility.true_color true
-    if $is_true_color {
-        let ansi_str = match $color_type {
-            "fg" => (ansi -e $"38;2;($r);($g);($b)m")
-            "bg" => (ansi -e $"48;2;($r);($g);($b)m")
-            _    => ""
-        }
-        return $"($ansi_str)"
-    } else {
-        let ansi_str = ansi -e $"($ansi_color)m"
-        return $ansi_str
-    }
-}
-
-# Checks system
-def is-os [
-    system: string
-]: nothing -> bool {
-    let test = $nu.os-info.name == $system
-    return $test
-}
-
 # Get user name
-def get-user-name []: nothing -> string {
+export def get-user-name []: nothing -> string {
     if (is-config-enable $.elements.name.full_name.enabled false) {
         return ($env | get "FULLNAME" -o | default "")
     } else {
@@ -204,7 +175,7 @@ def get-username []: nothing -> string {
 }
 
 # Get full name
-def get-full-name []: nothing -> string {
+export def get-full-name []: nothing -> string {
     let username = get-username
     let custom = is-config-enable $.elements.name.full_name.custom.enabled false
 
@@ -253,7 +224,7 @@ def get-full-name []: nothing -> string {
 }
 
 # Get host name
-def get-host []: nothing -> string {
+export def get-host []: nothing -> string {
     let is_show_host = is-config-enable $.display_elements.hostname true
     if $is_show_host {
         let host_name = sys host | get hostname
@@ -312,7 +283,7 @@ def format-path [
     }
 }
 
-def format-pwd [
+export def format-pwd [
     new_separators: string          # Custom separator
     --keep-root (-k)                # Keep root directory ( on: / > aaa > bbb | off: > aaa > bbb) in `path` info
     --dir-style: string (-d) = ""   # Directory styling (ANSI codes) in `path` info
@@ -368,31 +339,15 @@ def get-path-last [
     return $last_path
 }
 
-def get-pwd-last [
+export def get-pwd-last [
     --file-url (-u) # Format as clickable terminal hyperlink in `path` or `last-path` info
 ]: nothing -> string {
     let out = get-pwd | get-path-last --file-url=$file_url
     return $out
 }
 
-# Make hyperlink for path
-def make-file-url [
-    file_path: string # Actual path for the link
-]: string -> string {
-    let display_path = $in
-    let enable_url = is-config-enable $.compatibility.url true
-
-    if not $enable_url {
-        return $display_path
-    }
-
-    let text_with_url = "file://" + $file_path | ansi link --text $display_path
-
-    return $text_with_url
-}
-
 # Get path mode, DOS (?:\???\???\???), UNIX (/???/???/???)
-def get-path-mode []: nothing -> string {
+export def get-path-mode []: nothing -> string {
     if (is-os "windows") {
         return "DOS"
     } else {
@@ -424,7 +379,7 @@ def get-time-ms []: nothing -> number {
 }
 
 # Get execution time (s)
-def get-time-s []: nothing -> number {
+export def get-time-s []: nothing -> number {
     let time_s = get-time-ms
         | $in / 1000
         | math round --precision 2
@@ -433,7 +388,7 @@ def get-time-s []: nothing -> number {
 }
 
 # Check whether timing information should be displayed
-def display-time []: nothing -> bool {
+export def display-time []: nothing -> bool {
     let execution_time_enabled = is-config-enable $.display_elements.execution_time true
     let startup_time_enabled = is-config-enable $.display_elements.startup_time true
     let startup_threshold = get-config $.elements.time.startup_threshold 0.5sec | into duration
@@ -462,7 +417,7 @@ def display-time []: nothing -> bool {
 }
 
 # Get exit code
-def get-exit-code []: nothing -> number {
+export def get-exit-code []: nothing -> number {
     let is_show_exit = is-config-enable $.display_elements.exit_code true
     if not $is_show_exit {
         return 0
@@ -472,7 +427,7 @@ def get-exit-code []: nothing -> number {
 }
 
 # Get system icon (Nerd Font)
-def get-system-icon []: nothing -> string {
+export def get-system-icon []: nothing -> string {
     let system_icon = is-config-enable $.display_elements.system_icon false
 
     let linux_distro_icons = {
@@ -528,204 +483,4 @@ def get-system-icon []: nothing -> string {
     } else {
         ""
     }
-}
-
-# Make Power Line block
-def make-power-line-block [
-    block_fg: string
-    block_bg: string
-    block_text: any
-    text_fg: string
-    --start-dividers: string (-s) = ""
-    --end-dividers: string (-e) = ""
-    --icon: string (-i) = ""
-    --icon-with-space (-I)
-    --display-if (-d) = true
-    --force-display-dividers (-f)
-    --start-dividers-bg: string (-S) = ""
-    --end-dividers-bg: string (-E) = ""
-] {
-    let icon_str = if $icon != "" and $block_text != "" and $icon_with_space {
-        $icon + " "
-    } else { $icon }
-
-    let block = if $display_if {
-        [
-            (ansi reset)
-            $start_dividers_bg
-            $block_fg
-            $start_dividers
-            (ansi reset)
-            $block_bg
-            $text_fg
-            $" ($icon_str)($block_text) "
-            (ansi reset)
-            $end_dividers_bg
-            $block_fg
-            $end_dividers
-            (ansi reset)
-        ] | str join ""
-    } else if $force_display_dividers {
-        [
-            (ansi reset)
-            $start_dividers_bg
-            $block_fg
-            $start_dividers
-            (ansi reset)
-            $end_dividers_bg
-            $block_fg
-            $end_dividers
-            (ansi reset)
-        ] | str join ""
-    } else { "" }
-
-    return $block
-}
-
-# Get characters from Power Line
-def get-power-line-dividers-char [
-    name: string # Char name
-]: nothing -> string {
-    let char = match $name {
-        "left_hard_divider"                 => (icon-with-space "\u{e0b0}" 0   ) # 
-        "left_soft_divider"                 => (icon-with-space "\u{e0b1}" 0   ) # 
-        "right_hard_divider"                => (icon-with-space "\u{e0b2}" 0   ) # 
-        "right_soft_divider"                => (icon-with-space "\u{e0b3}" 0   ) # 
-        "right_half_circle_thick"           => (icon-with-space "\u{e0b4}" 0   ) # 
-        "right_half_circle_thin"            => (icon-with-space "\u{e0b5}" 0   ) # 
-        "left_half_circle_thick"            => (icon-with-space "\u{e0b6}" 0   ) # 
-        "left_half_circle_thin"             => (icon-with-space "\u{e0b7}" 0   ) # 
-        "lower_left_triangle"               => (icon-with-space "\u{e0b8}" 0   ) # 
-        "backslash_separator"               => (icon-with-space "\u{e0b9}" 0   ) # 
-        "lower_right_triangle"              => (icon-with-space "\u{e0ba}" 0   ) # 
-        "forwardslash_separator"            => (icon-with-space "\u{e0bb}" 0   ) # 
-        "upper_left_triangle"               => (icon-with-space "\u{e0bc}" 0   ) # 
-        "forwardslash_separator_redundant"  => (icon-with-space "\u{e0bd}" 0   ) # 
-        "upper_right_triangle"              => (icon-with-space "\u{e0be}" 0   ) # 
-        "backslash_separator_redundant"     => (icon-with-space "\u{e0bf}" 0   ) # 
-        "flame_thick"                       => (icon-with-space "\u{e0c0}" 1   ) # 
-        "flame_thin"                        => (icon-with-space "\u{e0c1}" 1   ) # 
-        "flame_thick_mirrored"              => (icon-with-space "\u{e0c2}" 1 -b) # 
-        "flame_thin_mirrored"               => (icon-with-space "\u{e0c3}" 1 -b) # 
-        "pixelated_squares_small"           => (icon-with-space "\u{e0c4}" 1   ) # 
-        "pixelated_squares_small_mirrored"  => (icon-with-space "\u{e0c5}" 1 -b) # 
-        "pixelated_squares_big"             => (icon-with-space "\u{e0c6}" 1   ) # 
-        "pixelated_squares_big_mirrored"    => (icon-with-space "\u{e0c7}" 1 -b) # 
-        "ice_waveform"                      => (icon-with-space "\u{e0c8}" 1   ) # 
-        "ice_waveform_mirrored"             => (icon-with-space "\u{e0ca}" 1 -b) # 
-        "honeycomb"                         => (icon-with-space "\u{e0cc}" 1   ) # 
-        "honeycomb_outline"                 => (icon-with-space "\u{e0cd}" 1   ) # 
-        "lego_block_sideways"               => (icon-with-space "\u{e0d1}" 1   ) # 
-        "trapezoid_top_bottom"              => (icon-with-space "\u{e0d2}" 0   ) # 
-        "trapezoid_top_bottom_mirrored"     => (icon-with-space "\u{e0d4}" 0   ) # 
-        "right_hard_divider_inverse"        => (icon-with-space "\u{e0d6}" 0   ) # 
-        "left_hard_divider_inverse"         => (icon-with-space "\u{e0d7}" 0   ) # 
-        _                                   => ""
-    }
-
-    return $char
-}
-
-# Adds prefix and suffix decorators around the given text
-def surround [
-    text: any                      # Info text
-    --left-char: string (-l) = ""  # Left decorator for info
-    --right-char: string (-r) = "" # Right decorator for info
-]: nothing -> string {
-    if $text == "" {
-        return ""
-    }
-
-    let out = [ $left_char, $text, $right_char ] | str join ""
-    return $out
-}
-
-# Add space after (or before) Power Line icon
-def icon-with-space [
-    icon_str: string = "" # Icon character
-    icon_len: int = 1     # Icon display length
-    --before (-b)         # Add space before Power Line icon
-]: nothing -> string {
-    let with_space = is-config-enable $.compatibility.icon_with_space true
-    let icon = $icon_str | str trim
-
-    if $with_space {
-        let space_len = [0, $icon_len] | math max
-        let space_str = if $space_len > 0 { 1..$space_len | each { " " } | str join } else { "" }
-
-        if not $before {
-            return $"($icon)($space_str)"
-        } else {
-            return $"($space_str)($icon)"
-        }
-    } else {
-        return $icon
-    }
-}
-
-# Get prompt information
-export module get-prompt-info {
-    # Get is nuprm enabled
-    export alias nuprm-enabled = is-nuprm-enabled
-
-    # Get git branch information for prompt
-    export alias git = get-git-info
-
-    # Get shells index information for prompt
-    export alias shells = get-where-shells
-
-    # Get user name or full name information for prompt
-    export alias user-name = get-user-name
-
-    # Get host name information for prompt
-    export alias host-name = get-host
-
-    # Get full name information for prompt
-    export alias full-name = get-full-name
-
-    # Get is full name enabled
-    export alias full-name-enabled = is-full-name-enabled
-
-    # Get formatted pwd information for prompt
-    export alias pwd = format-pwd
-
-    # Get last directory of pwd information for prompt
-    export alias last-pwd = get-pwd-last
-
-    # Get execution time information for prompt
-    export alias exec-time = get-time-s
-
-    # Get has the display time condition been met
-    export alias display-time = display-time
-
-    # Get exit code information for prompt
-    export alias exit-code = get-exit-code
-
-    # Get system icon information for prompt
-    export alias system-icon = get-system-icon
-
-    # Get path mode information for prompt
-    export alias path-mode = get-path-mode
-}
-
-# Prompt make utils
-export module prompt-make-utils {
-    # Convert RGB values to ANSI escape sequences for terminal colors
-    export alias color-to-ansi = color2ansi
-
-    # Adds prefix and suffix decorators around the given text
-    export alias surround = surround
-
-    export module power-line {
-        # Get Power Line characters for prompt styling
-        export alias dividers-char = get-power-line-dividers-char
-
-        # Make Power Line block
-        export alias make-block = make-power-line-block
-
-        # Add space after (or before) Power Line icon
-        export alias icon-with-space = icon-with-space
-    }
-
-    export use power-line
 }

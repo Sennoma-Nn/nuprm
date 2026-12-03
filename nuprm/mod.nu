@@ -1,11 +1,11 @@
-use utils/prompt-utils.nu *
+use utils *
 
 # Show theme
 def show-theme [
     theme_path: string # Theme path
 ] {
     const nuprm_root = path self | path dirname
-    const utils_path = [$nuprm_root, "utils", "prompt-utils.nu"] | path join | path expand
+    const utils_path = [$nuprm_root, "utils"] | path join | path expand
     let config_json = $env | get -o NUPRMCONFIG | default {} | to json
     let shells_index = get-prompt-info shells | if $in == "" { 0 } else { $in | into int }
     let shells_json = 0..$shells_index | each { { active: false } } | update $shells_index { active: true } | to json
