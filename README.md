@@ -22,7 +22,7 @@
 - Add the following to your Nushell configuration file (`config nu`):
     ```nushell
     const nuprm_root = "~/.config/nushell/nupm/modules"
-    const nuprm_theme = $"($nuprm_root)/nuprm/themes/power-blocks.nu"
+    const nuprm_theme = $"($nuprm_root)/nuprm/themes/simple-minimal.nu"
     use $"($nuprm_root)/nuprm"
     nuprm load
     ```
@@ -41,7 +41,7 @@
 - Add the following to your Nushell configuration file (`config nu`):
     ```nushell
     const nuprm_root = "~/.config/nuprm"
-    const nuprm_theme = $"($nuprm_root)/nuprm/themes/power-blocks.nu"
+    const nuprm_theme = $"($nuprm_root)/nuprm/themes/simple-minimal.nu"
     use $"($nuprm_root)/nuprm"
     nuprm load
     ```
@@ -237,7 +237,7 @@ To set a theme, configure the `nuprm_theme` constant in your environment file:
 
 ```nushell
 # Set theme
-const nuprm_theme = "~/.config/nuprm/themes/theme-name.nu"
+const nuprm_theme = $"($nuprm_root)/nuprm/themes/theme-name.nu"
 ```
 
 After modifying the configuration, restart your Nushell session or re-enter to apply changes:

@@ -21,7 +21,7 @@
 - 在您的 Nushell 配置文件（`config nu`）中添加以下内容：
     ```nushell
     const nuprm_root = "~/.config/nushell/nupm/modules"
-    const nuprm_theme = $"($nuprm_root)/nuprm/themes/power-blocks.nu"
+    const nuprm_theme = $"($nuprm_root)/nuprm/themes/simple-minimal.nu"
     use $"($nuprm_root)/nuprm"
     nuprm load
     ```
@@ -40,7 +40,7 @@
 - 在您的 Nushell 配置文件（`config nu`）中添加以下内容：
     ```nushell
     const nuprm_root = "~/.config/nuprm"
-    const nuprm_theme = $"($nuprm_root)/nuprm/themes/power-blocks.nu"
+    const nuprm_theme = $"($nuprm_root)/nuprm/themes/simple-minimal.nu"
     use $"($nuprm_root)/nuprm"
     nuprm load
     ```
@@ -236,7 +236,7 @@ nuprm 支持目录缩写功能，缩写分为两个部分；**截断**可以让�
 
 ```nushell
 # 设置主题
-const nuprm_theme = "~/.config/nuprm/themes/主题名称.nu"
+const nuprm_theme = $"($nuprm_root)/nuprm/themes/主题名称.nu"
 ```
 
 修改配置后，重启 Nushell 会话或重新进入以使更改生效：
